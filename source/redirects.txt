@@ -466,3 +466,4 @@
 "docs/zero-to-robot/step-2/first-driver-station.rst" "docs/zero-to-robot/step-2/first-driver-station-installation.rst"
 "docs/software/systemcore-info/roborio-ssh.rst" "docs/software/systemcore-info/systemcore-ssh.rst"
 "docs/software/systemcore-info/roborio-ftp.rst" "docs/software/systemcore-info/systemcore-sftp.rst"
+"docs/zero-to-robot/step-3/openmesh.rst" "docs/zero-to-robot/step-3/radio-programming.rst"

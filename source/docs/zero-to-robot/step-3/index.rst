@@ -5,4 +5,3 @@
 
    imaging-your-systemcore
    radio-programming
-   openmesh
