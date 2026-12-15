@@ -144,7 +144,7 @@ device specific broadcast messages.
 FIRST CAN Nodes which implement actuator control capability (motor
 controllers, relays, pneumatics controllers, etc.) must implement a way
 to verify that the robot is enabled and that commands originate with the
-main robot controller (i.e. the roboRIO).
+main robot controller (Systemcore).
 
 ## Broadcast Messages
 
@@ -189,7 +189,7 @@ For CAN Nodes to be accepted for use in the FIRST System, they must:
 
 ## Universal Heartbeat
 
-The roboRIO provides a universal CAN heartbeat that any device on the bus can listen and react to. This heartbeat is sent every 20 ms. The heartbeat has a full CAN ID of ``0x01011840`` (which is the NI Manufacturer ID, RobotController type, Device ID 0 and API ID ``0x061``). It is an 8 byte CAN packet with the following bitfield layout.
+Systemcore provides a universal CAN heartbeat that any device on the bus can listen and react to. This heartbeat is sent every 20 ms. The heartbeat has a full CAN ID of ``0x01011840`` (which is the NI Manufacturer ID, RobotController type, Device ID 0 and API ID ``0x061``). It is an 8 byte CAN packet with the following bitfield layout.
 
 +-----------------------+------+--------------+
 | Description           | Byte | Width (bits) |
@@ -208,7 +208,7 @@ The roboRIO provides a universal CAN heartbeat that any device on the bus can li
 +-----------------------+------+--------------+
 | Autonomous mode       | 5    | 1            |
 +-----------------------+------+--------------+
-| Test mode             | 5    | 1            |
+| Utility mode          | 5    | 1            |
 +-----------------------+------+--------------+
 | System watchdog       | 5    | 1            |
 +-----------------------+------+--------------+
@@ -236,7 +236,7 @@ struct [[gnu::packed]] RobotState {
   uint64_t redAlliance : 1;
   uint64_t enabled : 1;
   uint64_t autonomous : 1;
-  uint64_t testMode : 1;
+  uint64_t utilityMode : 1;
   uint64_t systemWatchdog : 1;
   uint64_t tournamentType : 3;
   uint64_t timeOfDay_yr : 6;
@@ -250,6 +250,6 @@ struct [[gnu::packed]] RobotState {
 
 If the ``System watchdog`` flag is set, motor controllers are enabled. If 100 ms has passed since this packet was received, the robot program can be considered hung, and devices should act as if the robot has been disabled.
 
-Note that all fields except ``Enabled``, ``Autonomous mode``, ``Test mode``, ``FTC Motor Override`` and ``System watchdog`` will contain invalid values until an arbitrary time after the Driver Station connects.
+Note that all fields except ``Enabled``, ``Autonomous mode``, ``Utility mode``, ``FTC Motor Override`` and ``System watchdog`` will contain invalid values until an arbitrary time after the Driver Station connects.
 
 The ``FTC Motor Override`` flag is set when a motor controller hardware client is allowing enablement of FTC motors without a DS connected. In this state, the robot code will be disabled.
