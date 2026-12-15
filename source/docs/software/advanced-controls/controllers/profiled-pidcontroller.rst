@@ -34,14 +34,13 @@ Creating a ``ProfiledPIDController`` is nearly identical to :ref:`creating a PID
   // Creates a ProfiledPIDController
   // Max velocity is 5 meters per second
   // Max acceleration is 10 meters per second
-  wpi::math::ProfiledPIDController<units::meters> controller(
+  wpi::math::ProfiledPIDController<wpi::units::meters> controller(
     kP, kI, kD,
-    wpi::math::TrapezoidProfile<units::meters>::Constraints{5_mps, 10_mps_sq});
+    wpi::math::TrapezoidProfile<wpi::units::meters>::Constraints{5_mps, 10_mps_sq});
   ```
 
   ```python
-  from wpimath.controller import ProfiledPIDController
-  from wpimath.trajectory import TrapezoidProfile
+  from wpimath import ProfiledPIDController, TrapezoidProfile
     # Creates a ProfiledPIDController
   # Max velocity is 5 meters per second
   # Max acceleration is 10 meters per second

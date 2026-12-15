@@ -21,11 +21,11 @@ Since a bang-bang controller does not have any gains, it does not need any const
 
   ```c++
   // Creates a BangBangController
-  wpi::BangBangController controller;
+  wpi::math::BangBangController controller;
   ```
 
   ```python
-  from wpimath.controller import BangBangController
+  from wpimath import BangBangController
     # Creates a BangBangController
   controller = BangBangController()
   ```
