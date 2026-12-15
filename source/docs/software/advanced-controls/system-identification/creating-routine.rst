@@ -11,13 +11,13 @@ Each test type is run both forwards and backwards, for four tests in total. The 
 
 ## User Code Setup
 
-.. note:: Some familiarity with your language's units library is recommended and knowing how to use Consumers is required. This page assumes you are using the Commands framework.
+.. note:: Some familiarity with your language's units library is recommended and knowing how to use Consumers is required. This page assumes you are using the Commands framework (v2 or :doc:`v3 </docs/software/commandbased/commands-v3/index>`). Commands v3 has its own ``SysIdRoutine`` in ``org.wpilib.command3.sysid``; differences are noted below.
 
 To assist in creating SysId-compatible identification routines, WPILib provides the ``SysIdRoutine`` class. Users should create a ``SysIdRoutine`` object, which takes both a ``Config`` object describing the test settings and a ``Mechanism`` object describing how the routine will control the relevant motors and log the measurements needed to perform the fit.
 
 ### Routine Config
 
-The ``Config`` object takes in a voltage ramp rate for use in Quasistatic tests, a steady state step voltage for use in Dynamic tests, a time to use as the maximum test duration for safety reasons, and a callback method that accepts the current test state (such as "dynamic-forward") for use by a 3rd party logging solution. The constructor may be left blank to default the ramp rate to 1 volt per second and the step voltage to 7 volts.
+The ``Config`` object takes in a voltage ramp rate for use in Quasistatic tests, a steady state step voltage for use in Dynamic tests, a time to use as the maximum test duration for safety reasons, and a callback method that accepts the current test state (such as "dynamic-forward") for use by a 3rd party logging solution. The constructor may be left blank to default the ramp rate to 1 volt per second and the step voltage to 7 volts. In Commands v3, use ``SysIdRoutine.Config.defaults()`` instead.
 
 .. note:: Not all 3rd party loggers will interact with SysIdRoutine directly. CTRE users who do not wish to use SysIdRoutine directly for logging should use the [SignalLogger](https://pro.docs.ctr-electronics.com/en/latest/docs/api-reference/api-usage/signal-logging.html) API and use Tuner X to convert to wpilog. REV users may use Team 6328's [Unofficial REV-Compatible Logger (URCL)](https://docs.advantagescope.org/more-features/urcl). In both cases the log callback should be set to ``null``. Once the log file is in hand, it may be used with SysId just like any other.
 
@@ -27,24 +27,43 @@ The timeout and state callback are optional and defaulted to 10 seconds and null
 
 The ``Mechanism`` object takes a voltage consumer, a log consumer, the subsystem being characterized, and the name of the mechanism (to record in the log). The drive callback takes in the routine-generated voltage command and passes it to the relevant motors. The log callback reads the motor voltage, position, and velocity for each relevant motor and adds it to the running log. The subsystem is required so that it may be added to the requirements of the routine commands. The name is optional and will be defaulted to the string returned by getName().
 
+In Commands v3, use ``SysIdRoutine.SysIdMechanism`` instead, which takes the :doc:`mechanism </docs/software/commandbased/commands-v3/mechanisms>` being characterized in place of the subsystem.
+
 The callbacks can either be created in-place via Lambda expressions or can be their own standalone functions and be passed in via method references. Best practice is to create the routine and callbacks inside the subsystem, to prevent leakage.
 
-.. tab-set-code::
+.. tab-set::
 
-  ```java
-  // Creates a SysIdRoutine
-  SysIdRoutine routine = new SysIdRoutine(
-      new SysIdRoutine.Config(),
-      new SysIdRoutine.Mechanism(this::voltageDrive, this::logMotors, this)
-  );
-  ```
+  .. tab-item:: Java (Commands v2)
+    :sync: java-v2
 
-  ```python
-  routine =  commands2.sysid.SysIdRoutine(
-      commands2.sysid.SysIdRoutine.Config(),
-      commands2.sysid.SysIdRoutine.Mechanism(self.voltageDrive, self.logMotors, self),
-  )
-  ```
+    ```java
+    // Creates a SysIdRoutine
+    SysIdRoutine routine = new SysIdRoutine(
+        new SysIdRoutine.Config(),
+        new SysIdRoutine.Mechanism(this::voltageDrive, this::logMotors, this)
+    );
+    ```
+
+  .. tab-item:: Java (Commands v3)
+    :sync: java-v3
+
+    ```java
+    // Creates a SysIdRoutine (org.wpilib.command3.sysid.SysIdRoutine)
+    SysIdRoutine routine = new SysIdRoutine(
+        SysIdRoutine.Config.defaults(),
+        new SysIdRoutine.SysIdMechanism(this::voltageDrive, this::logMotors, this)
+    );
+    ```
+
+  .. tab-item:: Python
+    :sync: python
+
+    ```python
+    routine =  commands2.sysid.SysIdRoutine(
+        commands2.sysid.SysIdRoutine.Config(),
+        commands2.sysid.SysIdRoutine.Mechanism(self.voltageDrive, self.logMotors, self),
+    )
+    ```
 
 ### Mechanism Callbacks
 
@@ -60,24 +79,30 @@ See the SysIdRoutine ([Java](https://github.com/wpilibsuite/allwpilib/tree/v2027
 
 To be able to run the tests, SysIdRoutine exposes test "factories", or functions that each return a command that will execute a given test.
 
-.. tab-set-code::
+.. tab-set::
 
-  ```java
-  public Command sysIdQuasistatic(SysIdRoutine.Direction direction) {
-    return routine.quasistatic(direction);
-  }
+  .. tab-item:: Java (Commands v2 and v3)
+    :sync: java-v2
 
-  public Command sysIdDynamic(SysIdRoutine.Direction direction) {
-    return routine.dynamic(direction);
-  }
-  ```
+    ```java
+    public Command sysIdQuasistatic(SysIdRoutine.Direction direction) {
+      return routine.quasistatic(direction);
+    }
 
-  ```python
-  def sys_id_quasistatic(self, direction:commands2.sysid.SysIdRoutine.Direction) -> commands2.Command:
-    return commands2.sysid.SysIdRoutine.quasistatic(direction)
+    public Command sysIdDynamic(SysIdRoutine.Direction direction) {
+      return routine.dynamic(direction);
+    }
+    ```
 
-  def sys_id_dynamic(self, direction:commands2.sysid.SysIdRoutine.Direction) -> commands2.Command:
-    return commands2.sysid.SysIdRoutine.dynamic(direction)
-  ```
+  .. tab-item:: Python
+    :sync: python
+
+    ```python
+    def sys_id_quasistatic(self, direction:commands2.sysid.SysIdRoutine.Direction) -> commands2.Command:
+      return commands2.sysid.SysIdRoutine.quasistatic(direction)
+
+    def sys_id_dynamic(self, direction:commands2.sysid.SysIdRoutine.Direction) -> commands2.Command:
+      return commands2.sysid.SysIdRoutine.dynamic(direction)
+    ```
 
 Either bind the factory methods to either controller buttons or create an autonomous routine with them. It is recommended to bind them to buttons that the user must hold down for the duration of the test so that the user can stop the routine quickly if it exceeds safe limits.
